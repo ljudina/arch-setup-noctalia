@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"${TERM_PROGRAM:-}:${TERM:-}\" in ghostty:*|kitty:*|*:xterm-ghostty|*:xterm-kitty) exit 0 ;; esac; jq -r '(.cwd // \"\" | split(\"/\") | last), (.message // \"Claude needs your attention\")' | { read -r d; read -r m; notify-send -a 'Claude Code' \"Claude Code: $d\" \"$m\"; } 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

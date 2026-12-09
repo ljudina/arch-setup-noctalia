@@ -35,7 +35,8 @@ The main goals are:
 ├── config/                     # package lists (one package per line, '#' comments)
 │   ├── pacman.txt
 │   ├── paru.txt
-│   └── fonts.txt
+│   ├── fonts.txt
+│   └── claude-hooks.json       # Claude Code notify-send hook, merged into ~/.claude/settings.json
 ├── scripts/
 │   ├── lib.sh                  # shared helpers (log, pac_install_file, ...)
 │   ├── 00-prereq.sh            # git, base-devel, curl
@@ -46,7 +47,7 @@ The main goals are:
 │   ├── 50-ohmyzsh.sh           # Oh My Zsh + Powerlevel10k + plugin symlinks
 │   ├── 60-tools.sh             # Atuin, Go tools, remove Noctalia v4 leftovers
 │   ├── 65-nvim.sh              # clone/update ljudina/php.nvim
-│   └── 70-dotfiles.sh          # symlink dotfiles/ into ~ and ~/.config
+│   └── 70-dotfiles.sh          # symlink dotfiles/ into ~ and ~/.config, add Claude Code notification hook
 └── dotfiles/
     ├── home/
     │   ├── .zshrc

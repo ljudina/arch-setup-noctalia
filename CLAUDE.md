@@ -55,6 +55,7 @@ After linking, the script also:
 - `chmod +x` on every `~/.config/hypr/scripts/*.sh`
 - symlinks `~/.local/share/nvim-php-config` -> `~/.config/nvim` (the Neovim config cloned by `65-nvim.sh`)
 - writes `~/.config/systemd/user/hyprland-session.target` if missing (see below)
+- merges the `Notification` hook from `config/claude-hooks.json` into `~/.claude/settings.json` with `jq` (skipped once a `notify-send` hook is there). Claude Code only notifies by itself in Ghostty, Kitty and iTerm2, so in foot this hook is what puts "Claude needs input" into Noctalia's notifications. The settings file holds per-machine state, so it is merged, never symlinked; to change the hook, edit the JSON and remove the old entry from `~/.claude/settings.json` before re-running
 
 `hyprland-session.target` is a systemd user target that `BindsTo` `graphical-session.target`. `hyprland.lua` starts it from the `hyprland.start` event, which activates `graphical-session.target`. `xdg-desktop-portal` 1.22+ has `Requisite=graphical-session.target`, so without this the portal never starts and GTK/libadwaita apps (Nautilus, LibreOffice) fall back to the light theme regardless of the gsettings/Noctalia dark setting.
 

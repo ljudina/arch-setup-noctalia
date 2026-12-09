@@ -5,6 +5,7 @@ curl
 
 # Core tools
 jq
+libnotify
 inetutils
 pacman-contrib
 qt5-tools

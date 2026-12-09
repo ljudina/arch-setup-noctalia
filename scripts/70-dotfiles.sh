@@ -75,6 +75,29 @@ if [[ ! -f "$thorium_flags" ]]; then
   echo "--enable-features=UseOzonePlatform --ozone-platform=wayland" > "$thorium_flags"
 fi
 
+# Claude Code only raises desktop notifications by itself in Ghostty, Kitty
+# and iTerm2; in foot it stays silent when it waits for input. Merge a
+# Notification hook (notify-send, shown by Noctalia) into the user settings.
+# ~/.claude/settings.json holds per-machine state, so it is merged with jq
+# rather than symlinked, and left alone once a notify-send hook is present.
+claude_settings="$HOME/.claude/settings.json"
+claude_hooks="$ROOT_DIR/config/claude-hooks.json"
+if [[ -f "$claude_hooks" ]] && command -v jq >/dev/null 2>&1; then
+  mkdir -p "$(dirname "$claude_settings")"
+  [[ -s "$claude_settings" ]] || echo '{}' > "$claude_settings"
+  if jq -e '[.hooks.Notification[]?.hooks[]?.command // "" | select(contains("notify-send"))] | length > 0' \
+       "$claude_settings" >/dev/null 2>&1; then
+    log "Claude Code notification hook OK"
+  elif claude_merged="$(jq --slurpfile add "$claude_hooks" \
+       '.hooks.Notification = ((.hooks.Notification // []) + $add[0].hooks.Notification)' \
+       "$claude_settings" 2>/dev/null)"; then
+    log "Adding Claude Code notification hook to $claude_settings"
+    printf '%s\n' "$claude_merged" > "$claude_settings"
+  else
+    log "Skipping Claude Code notification hook ($claude_settings is not valid JSON)"
+  fi
+fi
+
 # xdg-desktop-portal 1.22+ has Requisite=graphical-session.target. A bare
 # Hyprland session never activates that target, so the portal fails to start
 # and GTK/libadwaita apps fall back to the light theme. Provide a session
