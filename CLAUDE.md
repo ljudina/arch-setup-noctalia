@@ -26,7 +26,7 @@ Safe to re-run at any time. All package installs use `--needed --noconfirm`. Exi
 20-paru.sh     -> paru from a distro repo if one has it (CachyOS), else paru-bin from AUR
 30-aur.sh     -> packages from config/paru.txt
 50-ohmyzsh.sh -> Oh My Zsh + Powerlevel10k + zsh plugin symlinks
-60-tools.sh   -> Atuin, Go tools, remove Noctalia v4 leftovers, Noctalia check
+60-tools.sh   -> Atuin, Go tools, Mattermost (upstream tarball), remove Noctalia v4 leftovers, Noctalia check
 65-nvim.sh    -> clone/update ljudina/php.nvim into ~/.local/share/nvim-php-config
 70-dotfiles.sh-> symlink dotfiles/ into ~ and ~/.config
 45-powerfix.sh-> install on-battery CPU power cap, dGPU watcher and power logger from powerfix/
@@ -82,6 +82,7 @@ Wired into `hyprland.lua` via Lua startup events, direct execution, or binds:
 - `monitor-watcher.sh` -- parallel watcher on Hyprland IPC and `/proc` lid state that re-runs `lid-monitor.sh` (works around dropped `bindl` lid events during dock hotplug cascades)
 - `browser.sh` -- resolves whichever Thorium AUR build is installed (`thorium-browser-avx2`, `-avx`, `-sse4`, or plain `thorium-browser`) and launches it with the Wayland ozone flags; `hyprland.lua` (SUPER+B) and `mail.sh` use it. `70-dotfiles.sh` also seeds `~/.config/thorium/thorium-flags.conf` with the same flags and `hyprland.lua` pins `XDG_CONFIG_HOME`, because Thorium's wrapper only reads that file when the variable is set; this keeps launcher-started windows off XWayland (blurry on scaled monitors)
 - `noctalia-restart.sh` -- the only sanctioned way to restart the shell. Refuses while the session is locked (noctalia is also the ext-session-lock client; killing it while locked drops the lock, Hyprland shows a red "lock app crashed" screen, and the restarted shell does not re-lock). Relaunches via `hyprctl dispatch` so the new process inherits the compositor environment
+- `chat.sh` -- startup chat client for workspace 4: launches Mattermost from the upstream tarball at `~/src/mattermost-desktop/client/com.Mattermost.Desktop` (override the directory with `MATTERMOST_DIR`), falling back to a packaged `mattermost-desktop` on `PATH`. Mattermost is not in `config/paru.txt`: `install_mattermost` in `60-tools.sh` resolves the latest tag from the GitHub `releases/latest` redirect, unpacks the tarball there, records the tag in `client/.release-tag` (re-runs upgrade only when the tag changes) and writes `~/.local/share/applications/com.Mattermost.Desktop.desktop`. Network failures only warn
 - `mail.sh` -- startup mail client for workspace 3: launches the Chrome Outlook PWA desktop entry if present, otherwise writes a Gmail PWA desktop entry (`gmail-pwa.desktop`, a Thorium `--app` window) and launches that; both window classes are pinned to workspace 3 by window rules in `hyprland.lua`
 
 ### Power Fix (`powerfix/`, `45-powerfix.sh`)

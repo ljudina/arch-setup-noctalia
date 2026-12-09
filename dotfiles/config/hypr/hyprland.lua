@@ -19,7 +19,9 @@ local password_manager = 'SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket" keep
 -- Outlook PWA via its Chrome desktop entry; on a machine without it the
 -- script installs and launches a Gmail PWA desktop entry instead.
 local mail = "~/.config/hypr/scripts/mail.sh"
-local chat = "mattermost-desktop"
+-- Mattermost from the upstream tarball in ~/src/mattermost-desktop/client;
+-- the script falls back to a packaged mattermost-desktop if one is on PATH.
+local chat = "~/.config/hypr/scripts/chat.sh"
 
 -- Chromium-based apps probe org.freedesktop.Notifications once at startup and
 -- fall back to their own toast windows for the whole session if the daemon is

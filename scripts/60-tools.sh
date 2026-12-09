@@ -24,6 +24,79 @@ install_go_tools() {
   go install github.com/air-verse/air@latest
 }
 
+install_mattermost() {
+  # Mattermost desktop from the upstream release tarball (not the AUR build),
+  # unpacked to ~/src/mattermost-desktop/client, where hypr/scripts/chat.sh
+  # looks for it. Installs the latest release and upgrades on later runs; the
+  # installed tag is recorded in .release-tag inside the client directory.
+  # Any failure only warns, so an offline run does not abort the installer.
+  local client_dir="${MATTERMOST_DIR:-$HOME/src/mattermost-desktop/client}"
+  local repo_url="https://github.com/mattermost/desktop"
+  local arch tag version current tmp desktop_file
+
+  case "$(uname -m)" in
+    x86_64) arch="x64" ;;
+    aarch64) arch="arm64" ;;
+    *)
+      warn "Mattermost: no upstream tarball for $(uname -m), skipping"
+      return 0
+      ;;
+  esac
+
+  # releases/latest redirects to releases/tag/<tag>; this avoids the rate
+  # limited API and needs no JSON parser.
+  tag="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$repo_url/releases/latest" 2>/dev/null || true)"
+  tag="${tag##*/}"
+  if [[ ! "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+    warn "Mattermost: could not resolve the latest release, skipping"
+    return 0
+  fi
+  version="${tag#v}"
+
+  current="$(cat "$client_dir/.release-tag" 2>/dev/null || true)"
+  if [[ "$current" == "$tag" && -x "$client_dir/com.Mattermost.Desktop" ]]; then
+    log "Mattermost $tag already installed"
+  else
+    log "Installing Mattermost $tag to $client_dir"
+    mkdir -p "$(dirname "$client_dir")"
+    # Unpack next to the target so the final swap is a rename on one filesystem.
+    tmp="$(mktemp -d "$(dirname "$client_dir")/.mattermost.XXXXXX")"
+    if ! curl -fsSL "$repo_url/releases/download/$tag/mattermost-desktop-$version-linux-$arch.tar.gz" \
+      | tar -xz -C "$tmp" --strip-components=1 \
+      || [[ ! -x "$tmp/com.Mattermost.Desktop" ]]; then
+      rm -rf "$tmp"
+      warn "Mattermost: download or unpack of $tag failed, keeping the current install"
+      return 0
+    fi
+    printf '%s\n' "$tag" >"$tmp/.release-tag"
+    chmod 755 "$tmp"
+    # A running client keeps its already opened files; the new version is
+    # used from the next start.
+    rm -rf "$client_dir.old"
+    if [[ -e "$client_dir" ]]; then
+      mv "$client_dir" "$client_dir.old"
+    fi
+    mv "$tmp" "$client_dir"
+    rm -rf "$client_dir.old"
+  fi
+
+  # Same entry the tarball's create_desktop_file.sh generates.
+  desktop_file="$HOME/.local/share/applications/com.Mattermost.Desktop.desktop"
+  mkdir -p "$(dirname "$desktop_file")"
+  cat >"$desktop_file" <<EOF
+[Desktop Entry]
+Name=Mattermost
+Comment=Mattermost Desktop application for Linux
+Exec="$client_dir/com.Mattermost.Desktop" %U
+Terminal=false
+Type=Application
+MimeType=x-scheme-handler/mattermost
+Icon=$client_dir/app_icon.png
+Categories=Network;InstantMessaging;
+StartupWMClass=com.Mattermost.Desktop
+EOF
+}
+
 remove_noctalia_v4() {
   # Noctalia v5 is a native rewrite packaged as "noctalia" in extra. The v4
   # Quickshell packages and their helpers are no longer used by this setup.
@@ -69,6 +142,7 @@ set_gnome_dark() {
 
 install_atuin
 install_go_tools
+install_mattermost
 remove_noctalia_v4
 setup_noctalia
 warn_uwsm_session
