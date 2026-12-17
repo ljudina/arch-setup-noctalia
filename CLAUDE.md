@@ -110,6 +110,7 @@ External config repo (`ljudina/php.nvim`) cloned to `~/.local/share/nvim-php-con
 **Add a new install step:** Create `scripts/NN-name.sh`, add `run_step "NN-name.sh"` to `install.sh`
 **Modify Hyprland keybinds/config:** Edit `dotfiles/config/hypr/hyprland.lua`
 **Persist a Noctalia change made in its Settings UI:** copy the key from `~/.local/state/noctalia/settings.toml` into `dotfiles/config/noctalia/config.toml`, then delete it from `settings.toml` so the override stops shadowing the repo value. Leave runtime state there (`config_version`, `lockscreen_widgets`, `wallpaper.last`, `wallpaper.monitors.*`)
+**Update only Mattermost:** run `scripts/update-mattermost.sh` (`--force` reinstalls the current release). It sources `60-tools.sh` with `TOOLS_DEFINE_ONLY=1`, which makes that file return before running its steps, then calls `install_mattermost`
 **Modify autostart programs:** Edit `dotfiles/config/hypr/scripts/autostart.sh`
 **Restart Noctalia (apply a config/env change):** run `~/.config/hypr/scripts/noctalia-restart.sh`. Never `pkill noctalia` directly: it is the lock-screen client, and killing it while the session is locked (e.g. while a long-running task is still working after the user pressed SUPER+L) strands the user on Hyprland's red screen. Check `noctalia msg status` (`"locked"`) before any action that disturbs the shell
 **Add a Hyprland helper script:** Place in `dotfiles/config/hypr/scripts/` (made executable on install by `70-dotfiles.sh`)

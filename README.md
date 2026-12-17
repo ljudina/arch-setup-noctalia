@@ -47,7 +47,8 @@ The main goals are:
 │   ├── 50-ohmyzsh.sh           # Oh My Zsh + Powerlevel10k + plugin symlinks
 │   ├── 60-tools.sh             # Atuin, Go tools, remove Noctalia v4 leftovers
 │   ├── 65-nvim.sh              # clone/update ljudina/php.nvim
-│   └── 70-dotfiles.sh          # symlink dotfiles/ into ~ and ~/.config, add Claude Code notification hook
+│   ├── 70-dotfiles.sh          # symlink dotfiles/ into ~ and ~/.config, add Claude Code notification hook
+│   └── update-mattermost.sh    # update only Mattermost (not part of install.sh)
 └── dotfiles/
     ├── home/
     │   ├── .zshrc

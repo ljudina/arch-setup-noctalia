@@ -140,6 +140,11 @@ set_gnome_dark() {
   gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
 }
 
+# update-mattermost.sh sources this file only for the functions above.
+if [[ -n "${TOOLS_DEFINE_ONLY:-}" ]]; then
+  return 0
+fi
+
 install_atuin
 install_go_tools
 install_mattermost
